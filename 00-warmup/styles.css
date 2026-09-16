@@ -22,3 +22,20 @@ section {
 section:last-of-type {
   border-bottom: 3px #111 solid;
 }
+
+.image-results {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.image-container {
+  width: 20%;
+}
+
+.image-container img {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+}
