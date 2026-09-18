@@ -1,9 +1,5 @@
 const METEO_COORD_URL = "https://geocoding-api.open-meteo.com/v1/search?name=_METEO_CITY_&count=10&language=en&format=json";
-const METEO_WEATHER_URL = "https://archive-api.open-meteo.com/v1/archive?latitude=_METEO_LAT_&longitude=_METEO_LON_&start_date=2026-08-01&end_date=2026-08-28&hourly=temperature_2m";
-
-const NYT_URL = `https://api.nytimes.com/svc/search/v2/articlesearch.json?q=_NYT_QUERY_&api-key=${NYT_KEY}`;
-const SI_URL = `https://api.si.edu/openaccess/api/v1.0/search?q=_SI_QUERY_ AND online_media&api_key=${SI_KEY}`;
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const METEO_WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=_METEO_LAT_&longitude=_METEO_LON_&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code"
 
 document.addEventListener("DOMContentLoaded", () => {
   // TODO: Combine 2 APIs
@@ -14,10 +10,33 @@ document.addEventListener("DOMContentLoaded", () => {
   // Listen for button clicks to start process
   document.querySelector("#run-api").addEventListener("click", async () => {
     const input = document.querySelector("#api-input").value;
+
     // TODO: fetch from first API
-    // TODO: get result
+    //       replace _METEO_CITY_ with content of text input
+    //       then fetch and decode json
+    const coordRes = await fetch(METEO_COORD_URL.replace("_METEO_CITY_", input));
+    const coordData = await coordRes.json();
+
+    // TODO: get info about first result
+    const cityData = coordData.results[0];
+    console.log(cityData);
+    
+    // create query by lat/lon
+    // replace _METEO_LAT_/_METEO_LON_ with values from the cityData results above
+    const weatherUrl = METEO_WEATHER_URL.replace("_METEO_LAT_", cityData.latitude).replace("_METEO_LON_", cityData.longitude);
+
     // TODO: fetch from second API
+    const weatherRes = await fetch(weatherUrl);
+    const weatherData = await weatherRes.json();
+    console.log(weatherData);
+
     // TODO: update output element
-    document.querySelector("#api-result").innerHTML = "SOMETHING";
+    const resText = `
+    ${cityData.name}, ${cityData.country}<br>
+    ${weatherData.current.time} - ${WM0[weatherData.current.weather_code]}<br>
+    Temperature: ${weatherData.current.temperature_2m}°C (feels like ${weatherData.current.apparent_temperature}°C)<br>
+    Humidity: ${weatherData.current.relative_humidity_2m}%`;
+
+    document.querySelector("#api-result").innerHTML = resText;
   });
 });
