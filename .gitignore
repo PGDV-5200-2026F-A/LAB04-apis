@@ -1,6 +1,4 @@
 .DS_*
 *.pdf
-*.0.html
-*.0.js
-*.0.css
+keys.0.*
 NOTES.md
